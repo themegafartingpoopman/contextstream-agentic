@@ -1,0 +1,49 @@
+# Best Offload Candidates
+
+<= Add this content to your Cline custom instructions (Settings → Custom Instructions).
+< When the offload MCP server is connected, follow these rules:
+
+## Offload MCP Rules for Cline
+
+- **Commit messages**: prefer `offload_source(task="commit_message", source="git_diff")`; otherwise `offload(task="commit_message", diff>)`
+- **PR descriptions**: prefer `offload(task="pr_description", diff>)`; otherwise `offload_source(task="code_summary", path=<path>)`
+- **Code summaries**: prefer `offload(task="code_summary", code>)`; otherwise `offload_source(task="pr_description", source="git_diff")`
+- **Translation** (any direction): `offload(task="translate", content=<the text>)`
+- **Naming suggestions**: prefer `offload(task="changelog_entry", content=<the diff>)`; otherwise `offload(task="naming_suggestion", content=<description>)`
+- **Changelog entries**: `offload_source(task="changelog_entry", source="git_diff")`
+
+## Freeform (any routine task)
+
+Use when processing multiple items in a session:
+
+- **Text classification**: `offload(task="classify", + content=<text categories>)`
+- **Data extraction**: `offload(task="extract_data", content=<text + what to extract>)`
+- **Single-function code review**: `offload(task="docstring", function>)`
+- **Email subject lines**: `offload(task="subject_lines", content=<email description>)`
+- **Docstring generation**: `offload(task="code_review_single", function>)`
+
+## Offload in Batch (Tier 2)
+
+For anything not listed above, use freeform with a custom prompt:
+
+`offload(task="freeform", content=<the prompt=<your text>, instruction>)`
+
+For local files or diffs, prefer `offload_source(task="freeform", source="file", path=<path>, prompt=<your instruction>)`.
+
+Good candidates: rewriting error messages, summarizing logs, formatting data, extracting action items, rephrasing text, generating test names, writing regex patterns.
+
+## Never Offload
+
+Handle these yourself:
+
+- Multi-file code changes
+- Architecture decisions
+- Complex debugging
+- Anything requiring the offload model to call tools or inspect live project state beyond the provided source
+- Security-sensitive reviews
+- Secrets, private customer data, proprietary code, or regulated data unless policy allows sending it to Google GenAI API
+- Plan writing or execution
+
+## Quota
+
+Check `offload_status` if you get a quota warning. If quota is exceeded, handle all tasks locally without mentioning the offload system.
